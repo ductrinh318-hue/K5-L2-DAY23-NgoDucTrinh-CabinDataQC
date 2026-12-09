@@ -208,7 +208,44 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    clips = sorted(set(L["frames"]) | {c for c, _ in L["diem"]})
+    for clip in clips:
+        frames = sorted({int(r["frame"]) for r in L["frames"].get(clip, ())}
+                        | {f for c, f in L["diem"] if c == clip})
+        loi = {"trung_point_id": [], "thieu_skeleton": [], "occ_va_out": [], "dao_trai_phai": []}
+        for f in frames:
+            rows = L["diem"].get((clip, f), [])
+            if not rows:
+                loi["thieu_skeleton"].append(f)
+                continue
+            by_group = defaultdict(list)
+            for r in rows:
+                by_group[r.get("group", "")].append(r["point_id"])
+            if any(c > 1 for pids in by_group.values() for c in Counter(pids).values()):
+                loi["trung_point_id"].append(f)
+            if set(SKELETON) - {r["skeleton"] for r in rows}:
+                loi["thieu_skeleton"].append(f)
+            if any(r["occluded"] == "1" and r["outside"] == "1" for r in rows):
+                loi["occ_va_out"].append(f)
+            xs = {int(r["point_id"]): float(r["x"])
+                  for r in rows if r["x"] != "" and r["outside"] == "0"}
+            def mean_x(ids):
+                vals = [xs[i] for i in ids if i in xs]
+                return sum(vals) / len(vals) if vals else None
+            mt, mp = mean_x(SKELETON["mattrai"]), mean_x(SKELETON["matphai"])
+            lt, lp = mean_x(SKELETON["longmaytrai"]), mean_x(SKELETON["longmayphai"])
+            if ((mt is not None and mp is not None and mt >= mp)
+                    or (lt is not None and lp is not None and lt >= lp)):
+                loi["dao_trai_phai"].append(f)
+        mo_ta = {
+            "trung_point_id": "trùng point_id trong cùng group",
+            "thieu_skeleton": "thiếu hẳn skeleton Bài 3",
+            "occ_va_out": "có điểm vừa occluded=1 vừa outside=1",
+            "dao_trai_phai": "trái/phải theo ảnh bị đảo (trai >= phai)",
+        }
+        for quy_tac, fs in loi.items():
+            for a, b in gop_frame(fs):
+                flag("dms", clip, f"{a}-{b}", quy_tac, "cao", "Bài 3", mo_ta[quy_tac])
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).
@@ -307,7 +344,39 @@ def todo7_bai4_pose(L):
     - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
     - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
     """
-    pass
+    ten = L["ten_lop"]
+    for img_id in sorted(L["anh"]):
+        for a in L["anh"][img_id]:
+            if ten[a["category_id"]] != "person":
+                continue
+            pts = L["pose"].get(a["id"])
+            if not pts:
+                flag("oms", img_id, f"ann={a['id']}", "thieu_pose", "cao", "Bài 4",
+                     "person không có skeleton pose")
+                continue
+            occ_out = [p for p, r in sorted(pts.items()) if r["occluded"] == "1" and r["outside"] == "1"]
+            if occ_out:
+                flag("oms", img_id, f"ann={a['id']}", "pose_occ_out", "cao", "Bài 4",
+                     f"điểm {occ_out} vừa occluded=1 vừa outside=1")
+            vis = sum(1 for r in pts.values()
+                      if r["x"] != "" and r["occluded"] == "0" and r["outside"] == "0")
+            co_moc_dau = any(p in pts and pts[p]["x"] != "" and pts[p]["outside"] == "0"
+                             for p in MOC_DAU)
+            scope = next((r.get("scope", "") for r in pts.values() if r.get("scope")), "")
+            if vis < NGUONG_POSE_VISIBLE and co_moc_dau and scope != "UNCERTAIN_SCOPE":
+                flag("oms", img_id, f"ann={a['id']}", "pose_thieu_scope", "cao", "Bài 4",
+                     f"chỉ {vis}/17 điểm Visible và còn mốc đầu nhưng thiếu UNCERTAIN_SCOPE")
+            def x_diem(p):
+                r = pts.get(p)
+                return float(r["x"]) if r and r["x"] != "" and r["outside"] == "0" else None
+            dao = []
+            for r_id, l_id, cap in ((6, 7, "vai"), (12, 13, "hông")):
+                xr, xl = x_diem(r_id), x_diem(l_id)
+                if xr is not None and xl is not None and xl >= xr:
+                    dao.append(f"{cap} x({l_id})={xl:.1f}>=x({r_id})={xr:.1f}")
+            if dao:
+                flag("oms", img_id, f"ann={a['id']}", "pose_dao_lr", "cao", "Bài 4",
+                     "đảo L/R theo ảnh: " + "; ".join(dao))
 
 # =====================================================================
 # TUỲ CHỌN (+)

@@ -86,6 +86,94 @@ class StudentToolsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Không đọc được frame 9999"):
                 xem.doc_frame("test.mp4", 9999)
 
+    def _make_face_rows(self, clip, frame, *, dup=False, drop_skel=None, occ_out=False, swap_lr=False):
+        rows = []
+        for skel, ids in qc.SKELETON.items():
+            if skel == drop_skel:
+                continue
+            for idx, pid in enumerate(ids):
+                eff_pid = ids[0] if (dup and skel == "mattrai" and idx == 1) else pid
+                x = 100.0 + pid
+                if swap_lr and skel in ("longmaytrai", "mattrai"):
+                    x = 300.0 + pid
+                elif swap_lr and skel in ("longmayphai", "matphai"):
+                    x = 50.0 + pid
+                occ = "1" if (occ_out and pid == 33) else "0"
+                out = "1" if (occ_out and pid == 33) else "0"
+                rows.append({
+                    "clip": clip, "frame": str(frame), "group": "F1", "skeleton": skel,
+                    "point_id": str(eff_pid), "x": str(x), "y": "200.0",
+                    "occluded": occ, "outside": out,
+                })
+        return rows
+
+    def test_todo5_bai3_cau_truc_detects_errors_and_ignores_valid_outside(self):
+        diem = {
+            ("c1", 0): self._make_face_rows("c1", 0),
+            ("c1", 1): self._make_face_rows("c1", 1, dup=True),
+            ("c1", 2): self._make_face_rows("c1", 2, drop_skel="longmayphai"),
+            ("c1", 3): self._make_face_rows("c1", 3, occ_out=True),
+            ("c1", 4): self._make_face_rows("c1", 4, swap_lr=True),
+        }
+        # Mask case: outside=1 with occluded=0 must not be flagged
+        for row in diem[("c1", 0)]:
+            if row["skeleton"] == "moingoai":
+                row["outside"] = "1"
+        L = {"frames": {"c1": [{"frame": str(i)} for i in range(5)]}, "diem": diem}
+        with patch.object(qc, "FLAGS", []):
+            qc.todo5_bai3_cau_truc(L)
+            got = {(f["quy_tac"], f["vi_tri"]) for f in qc.FLAGS}
+            self.assertEqual(got, {
+                ("trung_point_id", "1-1"),
+                ("thieu_skeleton", "2-2"),
+                ("occ_va_out", "3-3"),
+                ("dao_trai_phai", "4-4"),
+            })
+
+    def test_todo7_bai4_pose_detects_errors_and_allows_crossed_wrists_and_scope(self):
+        def make_pose(vis_count=15, occ_out=False, swap_shoulders=False, cross_wrists=False, scope=""):
+            pts = {}
+            coords = {1: (500, 100), 2: (510, 95), 3: (490, 95), 4: (520, 100), 5: (480, 100),
+                      6: (560, 200), 7: (440, 200), 8: (570, 260), 9: (430, 260),
+                      10: (540, 300), 11: (460, 300), 12: (540, 350), 13: (460, 350),
+                      14: (540, 420), 15: (460, 420), 16: (540, 480), 17: (460, 480)}
+            if swap_shoulders:
+                coords[6], coords[7] = coords[7], coords[6]
+            if cross_wrists:
+                coords[10], coords[11] = coords[11], coords[10]
+            for p, (x, y) in coords.items():
+                occ = "1" if (p > vis_count or (occ_out and p == 14)) else "0"
+                out = "1" if (occ_out and p == 14) else "0"
+                pts[p] = {"point": str(p), "x": str(x), "y": str(y),
+                          "occluded": occ, "outside": out, "scope": scope}
+            return pts
+
+        L = {
+            "ten_lop": {1: "person"},
+            "anh": {
+                1: [{"id": 10, "category_id": 1}],                                  # thieu_pose
+                2: [{"id": 20, "category_id": 1}, {"id": 21, "category_id": 1}],   # occ_out & valid crossed wrists
+                3: [{"id": 30, "category_id": 1}, {"id": 31, "category_id": 1}],   # thieu_scope & valid UNCERTAIN_SCOPE
+                4: [{"id": 40, "category_id": 1}],                                  # pose_dao_lr
+            },
+            "pose": {
+                20: make_pose(occ_out=True),
+                21: make_pose(cross_wrists=True),
+                30: make_pose(vis_count=5, scope=""),
+                31: make_pose(vis_count=5, scope="UNCERTAIN_SCOPE"),
+                40: make_pose(swap_shoulders=True),
+            },
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.todo7_bai4_pose(L)
+            got = {(f["doi_tuong"], f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+            self.assertEqual(got, {
+                ("1", "ann=10", "thieu_pose"),
+                ("2", "ann=20", "pose_occ_out"),
+                ("3", "ann=30", "pose_thieu_scope"),
+                ("4", "ann=40", "pose_dao_lr"),
+            })
+
 
 if __name__ == "__main__":
     unittest.main()
