@@ -2,7 +2,7 @@
 
 - Tên nhóm: NgoDucTrinh (điền lại nếu Coach quy định tên khác)
 - Level/lớp: L2
-- URL fork public: (điền sau khi tạo fork)
+- URL fork public: https://github.com/ductrinh318-hue/K5-L2-DAY23-NgoDucTrinh-CabinDataQC
 
 | MSSV | Họ và tên | Phần việc | Người kiểm chéo |
 | --- | --- | --- | --- |
