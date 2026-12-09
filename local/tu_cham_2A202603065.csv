@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,2,"Hiểu cách đối chiếu nhu cầu dữ liệu theo điều kiện ánh sáng, phụ kiện và nguồn hợp lệ.","Xem lại bài tập ma trận phủ cùng nhóm sau khi Bách tích hợp TODO-2."
+Synthetic & domain gap,Day 17–18,2,"Phân biệt vai trò dữ liệu synthetic chỉ dùng cho train và không yêu cầu phiếu đồng ý.","Rà lại các ca synthetic trong kết quả kiểm tập chia train/test của nhóm."
+Pipeline & active learning,Day 19,2,"Nắm quy trình quét tự động gắn cờ rồi mở ảnh xác nhận trước khi sửa nhãn.","Hoàn tất ghép code toàn nhóm và chạy kiểm tra pipeline trên lô CAB-B01."
+Road elements & SVM,Day 20,2,"Hiểu nguyên tắc đọc tài liệu quy ước nhãn và đối chiếu ngưỡng đánh giá.","Củng cố thêm phần thực hành trích đặc trưng hình học."
+Gán nhãn DMS & OMS,Day 21–22,3,"Nắm vững quy ước trái/phải theo ảnh của Bài 3 (50 điểm) và Bài 4 (17 điểm, ngoại lệ khoanh tay, UNCERTAIN_SCOPE).","Hỗ trợ Đức kiểm tra chéo các cờ OMS nâng cao nếu nhóm làm phần cộng."
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Hoàn thành TODO-5, TODO-7 trong src/kiem_cabin.py (commit 285fa6d, 100% lỗi Bài 3 và Pose trên CAB-L01, 10/10 unit test đạt), xác nhận 5 cờ OMS (I-005..I-009) và kiểm chéo TODO-4 của Trinh.","Rà soát lại 2 lỗi điểm cộng DMS còn lọt (nhay_diem, diem_ngoai_hop) trên CAB-L01 và hoàn tất nộp URL fork trên LMS trước Day 24."
