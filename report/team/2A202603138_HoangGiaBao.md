@@ -23,6 +23,7 @@
   - `I-030` (`cab_1004`, `300-304`, `gia_tri_khong_hop_le`): `loi_that` — `gaze` để trống 5 frame, hai bên đều `road`.
   - `I-031` (`cab_1007`, `156-185`, `chong_lan`): `loi_that` — hai sự kiện `eyes_closed` chồng nhau; dòng 10 (156-194) còn phủ cả frame `eye=open`.
   - Ảnh bằng chứng đã lưu trong `ket-qua/issue/` (`I-027`…`I-031`).
+  - **Đã ký nhãn 5/5:** mở phiếu `ket-qua/issue/kiem_tay_DMS_Bao.png` ngày 09/12/2026, xác nhận cả 5 cờ là `loi_that`; nhóm này không có ca `hop_le` (ca `hop_le` mẫu là `I-022` của Bách).
 
 - **Kiểm chéo Bách (TODO-1, TODO-2):** 12/12 ca dựng trong bộ nhớ đạt; phiếu `synth` thiếu `consent_id` ra **0 cờ**; `main()` không còn gọi `hoso_thieu_phieu_co_ban`; các mã quy tắc khớp `docs/ma-quy-tac.md`. Kết quả ghi trong `TEAM.md`.
 
