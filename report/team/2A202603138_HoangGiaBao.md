@@ -10,8 +10,9 @@
   - `su_kien_vs_frame`: `eyes_closed` không được chứa frame `eye=open`; `yawn`/`phone` phải có ≥50% frame khớp.
   - `frame_thieu_su_kien`: đoạn `eye=closed ≥16`, `mouth=yawn ≥30`, `gaze=phone ≥30` mà không sự kiện nào phủ ≥50%.
   - `gia_tri_khong_hop_le`: nhãn eye/mouth/head/gaze ngoài `GIA_TRI`; `chong_lan`: hai sự kiện cùng loại chồng nhau.
-  - Lô luyện: **42 cờ, precision 89.7%, recall 100% (26/26), 40/40 điểm script**; riêng TODO-3 bắt 8 cờ (3 `su_kien_vs_frame`, 3 `frame_thieu_su_kien`, 1 `gia_tri_khong_hop_le`, 1 `chong_lan`). 10/10 unit test trong `tests/` đạt.
-  - Lô chấm: 9 cờ TODO-3 trên `ket-qua/report_CAB-B01.csv` (4 `su_kien_vs_frame`, 3 `frame_thieu_su_kien`, 1 `gia_tri_khong_hop_le`, 1 `chong_lan`).
+  - Lô luyện: **40 cờ, precision 96.3%, recall 100% (26/26), 40/40 điểm script**; riêng TODO-3 bắt 4 cờ (2 `su_kien_vs_frame`, 2 `frame_thieu_su_kien`). 10/10 unit test trong `tests/` đạt.
+  - Lô chấm: 7 cờ TODO-3 trên `ket-qua/report_CAB-B01.csv` (3 `su_kien_vs_frame`, 2 `frame_thieu_su_kien`, 1 `gia_tri_khong_hop_le`, 1 `chong_lan`).
+  - **Rà lại lần cuối, sửa 2 ca sinh cờ trùng:** (a) sự kiện ngược chiều `cab_1002` từng sinh thêm `frame_thieu_su_kien` dù lỗi thật chỉ là `end_nho_hon_start`; (b) sự kiện chớp mắt quá ngắn `cab_1005` từng sinh thêm `su_kien_vs_frame` dù lỗi thật chỉ là `su_kien_qua_ngan`. Thêm guard bỏ sự kiện dưới ngưỡng và chuẩn hoá sự kiện ngược chiều khi xét độ phủ; lô luyện tăng precision 89.7% → **96.3%**, recall giữ 100%.
 
 - **`ket-qua/prompt_ai.md` — quy tắc nhờ AI viết.** Prompt 4 phần cho quy tắc "`eyes_closed` không được chứa frame `eye=open`"; AI viết lần đầu dùng `range(s, t)` nên bỏ sót frame cuối, chỉ đạt 4/5 ca sai; sửa thành `range(s, t + 1)` và thêm guard `end < start`, đạt **5/5 ca sai, 0/5 ca đúng**. Bộ thử dựng trong bộ nhớ, không dán ảnh/video.
 
@@ -29,6 +30,7 @@
 
 ## Điều rút ra
 
-- **Cờ đúng nhưng sửa khác chỗ:** `cab_1001` sinh hai cờ `su_kien_vs_frame 286-348` và `frame_thieu_su_kien 226-288` nhưng chỉ có **một** lỗi: sự kiện yawn dòng 3 đặt sai biên (phải là 226-288). Nếu sửa riêng từng cờ sẽ thêm sự kiện thừa. Tương tự, `cab_1002` báo `frame_thieu_su_kien` chỉ vì sự kiện `phone` bị ghi ngược `start/end`; sửa đúng là đảo chiều sự kiện, không phải thêm sự kiện.
+- **Cờ đúng nhưng sửa khác chỗ:** `cab_1001` sinh hai cờ `su_kien_vs_frame 286-348` và `frame_thieu_su_kien 226-288` nhưng chỉ có **một** lỗi: sự kiện yawn dòng 3 đặt sai biên (phải là 226-288). Nếu sửa riêng từng cờ sẽ thêm sự kiện thừa. Tương tự, `cab_1002` từng báo `frame_thieu_su_kien` chỉ vì sự kiện `phone` bị ghi ngược `start/end`; sửa đúng là đảo chiều sự kiện, không phải thêm sự kiện.
+- **Bài học từ lần rà cuối:** hai cờ nhầm ở trên lấy từ đúng hai kiểu dữ liệu này. Trước khi sửa, lô luyện có 3 cờ nhầm (1 GPS + 2 DMS); sau khi thêm guard, chỉ còn 1 cờ GPS ngoài TODO-3. Vì vậy không nên chỉ nhìn "đủ 5 cờ" mà phải kiểm cờ nào là hệ quả của cùng một lỗi.
 - **Giới hạn của quy tắc:** hàm so nhãn trên các frame có trong `frames.csv`; nếu lô thiếu hẳn dòng frame bên trong một sự kiện thì quy tắc không thấy `eye=open` để báo. Ngoài ra `eye=half` không bị coi là mở, nên vẫn cần mở ảnh xem các đoạn nửa mí.
-- **Trước Day 24:** dùng 5 issue này thay các dòng trùng gốc khi tổng hợp Ô 4; bổ sung cờ `su_kien_vs_frame` cho `cab_1005 141-146` (trùng gốc với `I-004`) chỉ khi cần đủ mẫu, tránh tính là lỗi mới.
+- **Trước Day 24:** dùng 5 issue này thay các dòng trùng gốc khi tổng hợp Ô 4; giữ `cab_1005 141-146` chỉ với `su_kien_qua_ngan` (I-004) và `cab_1002` chỉ với `end_nho_hon_start` (I-003), không thêm cờ sự kiện cho hai ca này.

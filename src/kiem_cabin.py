@@ -243,6 +243,10 @@ def todo3_dms_su_kien_vs_frame(L):
             doan = [by_f[f] for f in range(s, t + 1) if f in by_f]
             if not doan:
                 continue
+            # Sự kiện quá ngắn đã có cờ su_kien_qua_ngan; so nhãn frame ở đây chỉ sinh
+            # thêm cờ trùng (chớp mắt có frame eye=open ở biên là bình thường).
+            if t - s + 1 < SO_FRAME_TOI_THIEU.get(ten, 1):
+                continue
             if ten == "eyes_closed" and any(r["eye"] == "open" for r in doan):
                 flag("dms", clip, f"{s}-{t}", "su_kien_vs_frame", "cao", "DMS",
                      "sự kiện eyes_closed chứa frame eye=open")
@@ -269,8 +273,11 @@ def todo3_dms_su_kien_vs_frame(L):
                 if n < nguong:
                     continue
                 sf, ef = int(fr[i0]["frame"]), int(fr[i1]["frame"])
+                # Sự kiện ngược chiều (end < start) vẫn là "có sự kiện", chỉ bị gõ
+                # ngược; chuẩn hoá hai đầu để không sinh thêm cờ thiếu sự kiện.
                 phu = any(max(0, min(ef, t) - max(sf, s) + 1) * 2 >= (ef - sf + 1)
-                          for s, t in theo_loai.get(ten, ()))
+                          for s, t in (sorted((int(e["start"]), int(e["end"])))
+                                       for e in L["events"].get(clip, ()) if e["event"] == ten))
                 if not phu:
                     flag("dms", clip, f"{sf}-{ef}", "frame_thieu_su_kien", "cao", "DMS",
                          f"{cot}={gia_tri} liên tục {n} frame nhưng thiếu sự kiện {ten}")

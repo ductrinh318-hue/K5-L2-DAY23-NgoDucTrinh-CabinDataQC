@@ -81,9 +81,10 @@ def su_kien_eyes_closed_co_frame_open(L):
 - **Lỗi off-by-one:** bản đầu dùng `range(s, t)` nên không kiểm frame cuối `end`. Vì `start`/`end` tính cả hai đầu, frame `end` bị bỏ sót → ca S3 (mở mắt đúng frame cuối) không bị cờ. Sửa thành `range(s, t + 1)`; chạy lại đủ 5/5 ca sai và 0/5 ca đúng.
 - **Thêm guard `end < start`:** sự kiện ngược chiều (như `cab_1002` trong lô B01) phải bỏ qua, không thì `range` rỗng và bỏ lọt.
 - **Bỏ qua frame không có trong `frames.csv`** bằng `if f in fr` để script không dừng khi lô thiếu frame.
+- **Không so nhãn frame cho sự kiện quá ngắn** (`end - start + 1 < SO_FRAME_TOI_THIEU`): sự kiện đã được `su_kien_qua_ngan` báo; thêm `su_kien_vs_frame` chỉ sinh cờ trùng (chớp mắt có frame `eye=open` ở biên là bình thường). Khi coi sự kiện ngược chiều là "có sự kiện" (chuẩn hoá hai đầu) thì cũng không sinh thêm `frame_thieu_su_kien` cho `cab_1002`. Hai sửa này đưa precision lô luyện từ 89.7% lên **96.3%**, recall giữ 100%.
 
 ## 5. Đối chiếu với code trong repo
 
-Quy tắc trên là phần ① của `todo3_dms_su_kien_vs_frame` trong `src/kiem_cabin.py`. Chạy trên lô chấm `CAB-B01`, quy tắc bắt 4 sự kiện `su_kien_vs_frame` (`cab_1001 286-348`, `cab_1004 70-109`, `cab_1005 141-146`, `cab_1007 156-194`); 5 cờ đã mở tay ghi trong `ket-qua/issue_list.csv` (I-027 đến I-031).
+Quy tắc trên là phần ① của `todo3_dms_su_kien_vs_frame` trong `src/kiem_cabin.py`. Bản trong repo thêm 2 guard (bỏ sự kiện quá ngắn, chuẩn hoá sự kiện ngược chiều) để không sinh cờ trùng; nhờ đó lô luyện đạt precision 96.3%, recall 100%. Trên lô chấm `CAB-B01`, bản repo bắt 3 sự kiện `su_kien_vs_frame` (`cab_1001 286-348`, `cab_1004 70-109`, `cab_1007 156-194`; `cab_1005 141-146` chỉ còn `su_kien_qua_ngan`); 5 cờ đã mở tay ghi trong `ket-qua/issue_list.csv` (I-027 đến I-031).
 
 > Ghi chú: chỉ dán tên cột và vài dòng số đã giả danh hoá; không dán ảnh mặt hoặc video vào trợ lý AI.

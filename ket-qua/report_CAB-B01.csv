@@ -33,11 +33,9 @@ hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 1,ô khau_trang × nang_gat: 0 cl
 hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 1,ô khau_trang × ham: 8 clip thật < mục tiêu 10
 dms,cab_1001,286-348,su_kien_vs_frame,cao,DMS,sự kiện yawn có dưới 50% frame mouth=yawn
 dms,cab_1001,226-288,frame_thieu_su_kien,cao,DMS,mouth=yawn liên tục 63 frame nhưng thiếu sự kiện yawn
-dms,cab_1002,120-269,frame_thieu_su_kien,cao,DMS,gaze=phone liên tục 150 frame nhưng thiếu sự kiện phone
 dms,cab_1003,230-277,frame_thieu_su_kien,cao,DMS,eye=closed liên tục 48 frame nhưng thiếu sự kiện eyes_closed
 dms,cab_1004,300-304,gia_tri_khong_hop_le,cao,DMS,nhãn frame nằm ngoài GIA_TRI
 dms,cab_1004,70-109,su_kien_vs_frame,cao,DMS,sự kiện eyes_closed chứa frame eye=open
-dms,cab_1005,141-146,su_kien_vs_frame,cao,DMS,sự kiện eyes_closed chứa frame eye=open
 dms,cab_1007,156-194,su_kien_vs_frame,cao,DMS,sự kiện eyes_closed chứa frame eye=open
 dms,cab_1007,156-185,chong_lan,cao,DMS,hai sự kiện eyes_closed chồng nhau (150-185 và 156-194)
 dms,cab_1003,154-171,ear_vs_nhan,tb,DMS × Bài 3,mattrai: eye=open nhưng EAR < 45% mức mở của clip (0.210); nhãn sai hay điểm Bài 3 lóa kính?
