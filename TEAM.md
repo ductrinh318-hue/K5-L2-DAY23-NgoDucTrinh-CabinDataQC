@@ -20,3 +20,9 @@ Mỗi người còn tự làm: báo cáo cá nhân `report/team/<MSSV>_<HoTen>.m
 | Đối chiếu cờ DMS, OMS và hồ sơ | Bảo và Trinh (DMS), Gia và Đức (OMS), Bách (hồ sơ) | `ket-qua/issue_list.csv` |
 | Tổng hợp Ô 4 và quyết định lô | Trinh | `report/team/group_report.md` |
 | Soát fork và hồ sơ nộp | Trinh | `git status`, URL fork |
+
+## Kết quả kiểm chéo
+
+| Người kiểm | Kiểm việc của | Kết quả | Bằng chứng |
+| --- | --- | --- | --- |
+| Đức | Gia (TODO-5, TODO-7) | Đạt | Lô luyện trúng 5/5 lỗi Bài 3 và Bài 4 (`dao_trai_phai` cab_9002, `trung_point_id` cab_9003, `occ_va_out` cab_9003, `pose_dao_lr` ảnh 10 ann=54, `pose_thieu_scope` ảnh 12 ann=69), 0 cờ nhầm. Ca hợp lệ khoanh tay (ảnh 11 ann=63, cổ tay bắt chéo x(11)=326 > x(10)=285) và khẩu trang (cab_9004) không bị cờ. 10/10 test đạt. Mở 2 cờ trái/phải trên CAB-B01 bằng `xem.py`, cả hai là lỗi thật: `cab_1002` frame 45 (lông mày và mắt `…trai` nằm bên phải ảnh; frame 20 ngoài đoạn thì đúng) và ảnh 23 #160 (cả skeleton đảo L/R, I-005 ghi đúng việc đổi 2↔3 đến 16↔17). Mở thêm `cab_1006` frame 20–80: mất hẳn skeleton `longmayphai`, người không đeo phụ kiện, là lỗi thật. Ghi chú: I-009 trùng I-OMS-01 (`trung_ghe` ảnh 3); cờ DMS Bài 3 của `cab_1002`, `cab_1006` chưa có trong `issue_list.csv` |
